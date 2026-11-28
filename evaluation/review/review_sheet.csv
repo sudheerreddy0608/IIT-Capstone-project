@@ -1,0 +1,777 @@
+ticket_id,ticket_text,answer,cited_passages,judge_verdict,judge_unsupported_claims,judge_citations_ok,human_verdict,human_citations_ok,human_notes
+VAL-0070,Single sign-on works for our engineering group but the finance group gets an error. Both are configured identically as far as we can tell. Any idea what differs?,"Based on the information provided, it's possible that the assertion consumer service URL does not match the value registered with CloudServe. To troubleshoot this, compare the assertion consumer service URL in your identity provider against the value shown on the SSO settings page. They must match exactly, including the trailing path. Also, inspect a failing assertion and confirm the NameID is the user's email address in lower case. If these steps do not resolve the issue, enable just-in-time provisioning if new users should be created on first login, and set a default role for provisioned users. Keep at least one administrator account with password access while testing, so a misconfiguration does not lock the whole organisation out. If this does not solve it, reply to this message and a support engineer will help.","[DOC-AUTH-003#symptoms] Single sign-on configuration with SAML providers
+# Single sign-on configuration with SAML providers
+
+**Applies to:** Business and Enterprise plans
+## Symptoms
+- Users are redirected to the identity provider and returned to an error page
+- SSO works for some users and not others
+- New users are not provisioned automatically
+
+[DOC-AUTH-003#common-causes] Single sign-on configuration with SAML providers
+
+## Common causes
+- The assertion consumer service URL does not match the value registered with CloudServe
+- The email attribute in the assertion does not match the CloudServe account email
+- Just-in-time provisioning is disabled on the connection
+
+[DOC-AUTH-003#resolution] Single sign-on configuration with SAML providers
+
+## Resolution
+1. Compare the assertion consumer service URL in your identity provider against the value shown on the SSO settings page. They must match exactly, including the trailing path.
+2. Inspect a failing assertion and confirm the NameID is the user's email address in lower case.
+3. Enable just-in-time provisioning if new users should be created on first login, and set a default role for provisioned users.
+4. Keep at least one administrator account with password access while testing, so a misconfiguration does not lock the whole organisation out.
+
+[DOC-AUTH-003#notes] Single sign-on configuration with SAML providers
+
+## Notes
+SAML changes take effect immediately for new sessions but existing sessions remain valid until they expire.",supported,,yes,,,
+VAL-0055,we connecting our CI pipeline and not are sure whether to use personal key or something else. What is recommended approach for automation? please tell what to do.,"We recommend creating a service account for the pipeline rather than using a personal key. This is because a service account survives staff changes. Grant the service account only the projects and permissions the pipeline needs, and review that grant when the pipeline changes. Store the credential as an encrypted secret in your pipeline provider, never in the repository. Test the pipeline credential separately from the deployment logic, so that authentication failures are distinguishable from deployment failures. Service account keys do not expire by default, but you can set an expiry and rotate on a schedule. [DOC-INT-001#resolution][DOC-INT-001#notes]","[DOC-INT-001#resolution] Connecting continuous integration pipelines
+
+## Resolution
+1. Create a service account for the pipeline rather than using a personal key, so that access survives staff changes.
+2. Grant the service account only the projects and permissions the pipeline needs, and review that grant when the pipeline changes.
+3. Store the credential as an encrypted secret in your pipeline provider, never in the repository.
+4. Test the pipeline credential separately from the deployment logic, so that authentication failures are distinguishable from deployment failures.
+
+[DOC-INT-001#notes] Connecting continuous integration pipelines
+
+## Notes
+Service account keys do not expire by default. Set an expiry and rotate on a schedule.",supported,,yes,,,
+VAL-0046,when i do pagination some record coming two time and some missing. what is correct way?,"To page through large results, use cursor pagination. This means passing the next_cursor value from each response as the cursor parameter of the following request, and stop when it is null. Also, keep page size at or below two hundred. If you're experiencing issues with records coming twice or missing, it's likely due to using offset pagination against a changing collection. [DOC-API-002#symptoms] [DOC-API-002#common-causes] [DOC-API-002#resolution]","[DOC-API-002#symptoms] Pagination and handling large result sets
+# Pagination and handling large result sets
+
+**Applies to:** All plans
+## Symptoms
+- Only the first page of results is returned
+- Iterating through results misses or duplicates records
+- Large queries time out
+
+[DOC-API-002#common-causes] Pagination and handling large result sets
+
+## Common causes
+- The cursor from the previous response was not passed to the next request
+- Offset pagination was used against a changing collection
+- The page size requested exceeds the maximum
+
+[DOC-API-002#resolution] Pagination and handling large result sets
+
+## Resolution
+1. Use cursor pagination for anything that may change while you iterate. Offset pagination will skip or repeat records when items are inserted mid-iteration.
+2. Pass the next_cursor value from each response as the cursor parameter of the following request, and stop when it is null.
+3. Keep page size at or below two hundred. Larger requests are rejected rather than truncated.
+4. For very large extracts, use the export endpoint, which runs asynchronously and returns a download link.",supported,,yes,,,
+VAL-0059,Where should secrets be stored so they do not appear in the logs? At the moment ours are being printed at startup and I am not comfortable with that.,"To prevent secrets from appearing in logs, store them as secrets rather than environment variables. Secrets are masked in logs and are not readable through the API after creation. [DOC-DEPLOY-004#resolution]. Also, review the environment overrides page to ensure that there are no overrides that are not visible on the main settings page. [DOC-DEPLOY-004#common-causes].","[DOC-DEPLOY-004#resolution] Configuring environment variables and secrets
+
+## Resolution
+1. Check the scope at which the variable was defined. Service scope overrides project scope, and project scope overrides organisation defaults.
+2. Store anything sensitive as a secret rather than a variable. Secrets are masked in logs and are not readable through the API after creation.
+3. Review the environment overrides page, which lists values that differ from the defaults for each environment.
+4. Redeploy after changing configuration. Running containers do not pick up new values without a restart.
+
+[DOC-DEPLOY-004#common-causes] Configuring environment variables and secrets
+
+## Common causes
+- The variable was set at project scope but read at service scope
+- The application logs its configuration at startup
+- An environment override exists that is not visible on the main settings page",supported,,yes,,,
+VAL-0012,How do I revert to an earlier revision? The release we put out this morning is causing errors and I would rather roll back than try to fix forward.,"To roll back a failed release, follow these steps: 1. Open the revisions page for the service and identify the last revision that was healthy. [DOC-DEPLOY-002#resolution] 2. Select roll back on that revision. [DOC-DEPLOY-002#resolution] 3. If the release included a database migration, roll the migration back before the service, or the older code will encounter a schema it does not expect. [DOC-DEPLOY-002#resolution] 4. Record the incident and the reason for the rollback before deploying a fix, while the detail is still fresh. [DOC-DEPLOY-002#resolution] Rollback restores the container image and its configuration together. It does not restore data. [DOC-DEPLOY-002#notes] If this does not solve it, reply to this message and a support engineer will help.","[DOC-DEPLOY-002#resolution] Rolling back a failed release
+
+## Resolution
+1. Open the revisions page for the service and identify the last revision that was healthy.
+2. Select roll back on that revision. Traffic moves within roughly thirty seconds and no rebuild takes place.
+3. If the release included a database migration, roll the migration back before the service, or the older code will encounter a schema it does not expect.
+4. Record the incident and the reason for the rollback before deploying a fix, while the detail is still fresh.
+
+[DOC-DEPLOY-002#notes] Rolling back a failed release
+
+## Notes
+Rollback restores the container image and its configuration together. It does not restore data.",supported,,yes,,,
+VAL-0052,"Since late last night I cannot get into the console at all. My colleague on the same team signs in without any trouble, so it does not appear to be a general outage. Could you check whether something is wrong with my account specifically?","To troubleshoot the issue, please check the security page of the console to confirm whether your account is locked. If it is, it will display a red banner and will unlock automatically after thirty minutes. If not, try clearing cookies for the CloudServe domain or open a private browsing window and attempt the login again. If you are using the CLI, run `cloudserve auth logout` followed by `cloudserve auth login` to discard the cached token. If the issue persists, an administrator on the account can release the lock from the team members page. If this does not solve it, reply to this message and a support engineer will help.","[DOC-AUTH-001#resolution] Resolving invalid credential errors on login
+
+## Resolution
+1. Confirm whether the account is locked by checking the security page of the console. A locked account displays a red banner and unlocks automatically after thirty minutes.
+2. Clear cookies for the CloudServe domain, or open a private browsing window, then attempt the login again.
+3. If the CLI is failing, run `cloudserve auth logout` followed by `cloudserve auth login` to discard the cached token.
+4. Where the account remains locked and the customer needs immediate access, an administrator on the account can release the lock from the team members page.
+
+[DOC-AUTH-001#symptoms] Resolving invalid credential errors on login
+# Resolving invalid credential errors on login
+
+**Applies to:** Console, CLI, SDK
+## Symptoms
+- The console returns 'Invalid credentials' despite a correct password
+- Login succeeds in one browser but fails in another
+- The CLI reports authentication failure after a working period
+
+[DOC-AUTH-001#common-causes] Resolving invalid credential errors on login
+
+## Common causes
+- The account is locked after five consecutive failed attempts
+- A stale session cookie is being sent alongside new credentials
+- The password was changed in another session and the client cached the old one",supported,,yes,,,
+VAL-0051,log forwarding to our external system stop two days ago and not resumed by itself. destination is healthy as we know. kindly check and revert.,"Based on the information provided, it seems that log forwarding has stopped working. According to our documentation, if the destination is healthy, the first step is to check the forwarding status page to see the last successful delivery and any error returned by the destination. Also, since log forwarding stopped two days ago, it's possible that it paused after one hour of consecutive failures. To resume it, you'll need to do so manually. Please follow these steps: 1. Check the forwarding status page, which shows the last successful delivery and any error returned by the destination [DOC-INT-002#resolution]. 2. Verify that the destination credential is correct, as expired credentials are the most common cause [DOC-INT-002#resolution]. 3. If the credential is correct, try resuming the forwarding manually [DOC-INT-002#notes].","[DOC-INT-002#resolution] Third party monitoring and log forwarding
+
+## Resolution
+1. Check the forwarding status page, which shows the last successful delivery and any error returned by the destination.
+2. Expect a delay of up to two minutes on metrics, since they are aggregated before being sent.
+3. Apply a level filter at source so that debug output is not forwarded, which is usually the reason volume is higher than expected.
+4. Verify the destination credential separately if delivery has stopped entirely, as expired credentials are the most common cause.
+
+[DOC-INT-002#notes] Third party monitoring and log forwarding
+
+## Notes
+Forwarding pauses after one hour of consecutive failures and must be resumed manually once the destination is healthy.",unsupported,log forwarding has stopped working,yes,,,
+VAL-0005,Our cursor seems to stop working partway through a long iteration. Is there an expiry we should be handling?,"Cursors expire after one hour. To handle expiry, you should restart from a recorded checkpoint. [DOC-API-002#notes] [DOC-API-002#resolution] [DOC-API-002#notes] [DOC-API-002#resolution]","[DOC-API-002#notes] Pagination and handling large result sets
+
+## Notes
+Cursors expire after one hour. Long-running iterations should handle expiry by restarting from a recorded checkpoint.
+
+[DOC-API-002#resolution] Pagination and handling large result sets
+
+## Resolution
+1. Use cursor pagination for anything that may change while you iterate. Offset pagination will skip or repeat records when items are inserted mid-iteration.
+2. Pass the next_cursor value from each response as the cursor parameter of the following request, and stop when it is null.
+3. Keep page size at or below two hundred. Larger requests are rejected rather than truncated.
+4. For very large extracts, use the export endpoint, which runs asynchronously and returns a download link.",supported,,yes,,,
+VAL-0041,There are charges on our invoice for a service I do not believe we use. Could you explain what these relate to?,"Charges appear for a service that is not in use can be caused by usage-based charges accrued beyond the plan allowance, a resource was left running in a non-production environment, or the billing period runs from the subscription date rather than the first of the month [DOC-BILL-001#common-causes]. To resolve this, open the usage breakdown for the period, which itemises charges by service and by environment [DOC-BILL-001#resolution]. Look for resources in staging or development environments, which are billed at the same rate as production [DOC-BILL-001#resolution].","[DOC-BILL-001#common-causes] Understanding your invoice and usage breakdown
+
+## Common causes
+- Usage-based charges accrued beyond the plan allowance
+- A resource was left running in a non-production environment
+- The billing period runs from the subscription date rather than the first of the month
+
+[DOC-BILL-001#resolution] Understanding your invoice and usage breakdown
+
+## Resolution
+1. Open the usage breakdown for the period, which itemises charges by service and by environment.
+2. Look for resources in staging or development environments, which are billed at the same rate as production.
+3. Check the billing period dates at the top of the invoice. The period runs from the anniversary of the subscription date.
+4. Set a usage alert on the billing page so that unexpected accrual is noticed during the period rather than at the end of it.",supported,,yes,,,
+VAL-0039,One of our engineers pushed a key to a public repository by mistake. We need to replace it without taking the service down. What is the correct order of operations?,"To rotate the API key without downtime, create the replacement key first, deploy it, confirm traffic has moved, then revoke the old key. If the key has been exposed publicly, revoke it immediately rather than waiting for the rotation window. Review the scopes attached to the key to ensure they are correct for the endpoints being called. Check the API keys page for the key's status and expiry to confirm it has not been revoked or expired. [DOC-AUTH-004#resolution][DOC-AUTH-004#common-causes][DOC-AUTH-004#notes]","[DOC-AUTH-004#resolution] API key rotation and scope management
+
+## Resolution
+1. Check the API keys page for the key's status and expiry. Revoked and expired keys are listed with the date and the user who acted.
+2. Review the scopes attached to the key. Read-only keys cannot write, and project-scoped keys cannot reach organisation endpoints.
+3. To rotate without downtime, create the replacement key first, deploy it, confirm traffic has moved, then revoke the old key.
+4. If a key has been exposed publicly, revoke it immediately rather than waiting for the rotation window.
+
+[DOC-AUTH-004#common-causes] API key rotation and scope management
+
+## Common causes
+- The key was revoked or reached its configured expiry
+- The key was issued with a scope that excludes the endpoint being called
+- The key belongs to a deleted user and was removed with the account
+
+[DOC-AUTH-004#notes] API key rotation and scope management
+
+## Notes
+Keys issued to individual users are removed when that user is deleted. Use service accounts for anything running in production.",supported,,yes,,,
+VAL-0047,Are the search endpoints limited differently from the rest? Our read traffic is fine but search is being rejected constantly.,"Yes, the endpoint being called has a lower limit than the general one. To confirm, read the rate limit headers returned with every response. They give the limit, the remaining allowance and the reset time, which is more reliable than inferring the limit from behaviour. Also, search and export endpoints are more expensive and are limited more tightly than reads. Implement exponential backoff with jitter on 429 responses rather than retrying immediately, which prolongs the throttling. If this does not solve it, reply to this message and a support engineer will help.","[DOC-API-001#common-causes] Understanding API rate limits and quota tiers
+
+## Common causes
+- The limit applies per organisation rather than per key
+- Burst capacity was consumed and the sustained rate now applies
+- The endpoint being called has a lower limit than the general one
+
+[DOC-API-001#resolution] Understanding API rate limits and quota tiers
+
+## Resolution
+1. Read the rate limit headers returned with every response. They give the limit, the remaining allowance and the reset time, which is more reliable than inferring the limit from behaviour.
+2. Confirm whether the endpoint has a specific limit. Search and export endpoints are more expensive and are limited more tightly than reads.
+3. Implement exponential backoff with jitter on 429 responses rather than retrying immediately, which prolongs the throttling.
+4. Where sustained higher throughput is genuinely required, the limit can be raised on Business and Enterprise plans through an account request.
+
+[DOC-API-001#notes] Understanding API rate limits and quota tiers
+
+## Notes
+Limits are enforced per organisation. Issuing more keys does not increase the available quota.",supported,,yes,,,
+VAL-0037,Are backups replicated outside our primary region? A compliance review has raised this and I need a definite answer.,"By default, backups are replicated to a second region. This is a setting that can be reviewed and potentially changed if a single-region requirement applies. Please check the backup replication setting in your organisation settings. [DOC-DATA-003#common-causes] [DOC-DATA-003#resolution] [DOC-DATA-003#notes]","[DOC-DATA-003#common-causes] Data residency and regional storage
+
+## Common causes
+- The organisation was created in a region that no longer suits the requirement
+- Read traffic is being served from the primary region only
+- Backups are replicated to a second region by default
+
+[DOC-DATA-003#resolution] Data residency and regional storage
+
+## Resolution
+1. Check the region shown on the organisation settings page. This is fixed at creation and determines where primary data is stored.
+2. Enable read replicas in additional regions to reduce latency for distant users without moving primary storage.
+3. Review the backup replication setting if a single-region requirement applies, since cross-region replication is enabled by default.
+4. Migrating an organisation between regions requires a planned migration with support and involves a maintenance window.
+
+[DOC-DATA-003#notes] Data residency and regional storage
+
+## Notes
+Metadata such as account names and billing records is stored centrally regardless of the data region.",supported,,yes,,,
+VAL-0023,We have just signed up and I am not sure where to start. We have a containerised application and would like to get it deployed.,"To start, create a project, then a service within it. Resources belong to services and services belong to projects. Connect a repository or push a container image. The build service detects common project layouts automatically. Set any environment variables the application needs before the first deployment rather than after it. Deploy, then watch the logs for the first sixty seconds. Most first-deployment problems are visible immediately in startup output. [DOC-ONB-001#resolution]","[DOC-ONB-001#resolution] First deployment: a walkthrough
+
+## Resolution
+1. Create a project, then a service within it. Resources belong to services and services belong to projects.
+2. Connect a repository or push a container image. The build service detects common project layouts automatically.
+3. Set any environment variables the application needs before the first deployment rather than after it.
+4. Deploy, then watch the logs for the first sixty seconds. Most first-deployment problems are visible immediately in startup output.",supported,,yes,,,
+VAL-0072,There are charges on our invoice for a service I do not believe we use. Could you explain what these relate to?,"The invoice is higher than expected due to possible usage-based charges accrued beyond the plan allowance, a resource left running in a non-production environment, or the billing period running from the subscription date rather than the first of the month. To resolve this, please follow these steps: 1. Open the usage breakdown for the period, which itemises charges by service and by environment [DOC-BILL-001#resolution]. 2. Look for resources in staging or development environments, which are billed at the same rate as production [DOC-BILL-001#resolution]. 3. Check the billing period dates at the top of the invoice. The period runs from the anniversary of the subscription date [DOC-BILL-001#resolution].","[DOC-BILL-001#symptoms] Understanding your invoice and usage breakdown
+# Understanding your invoice and usage breakdown
+
+**Applies to:** All plans
+## Symptoms
+- The invoice is higher than expected
+- Charges appear for a service that is not in use
+- The billing period does not align with the calendar month
+
+[DOC-BILL-001#common-causes] Understanding your invoice and usage breakdown
+
+## Common causes
+- Usage-based charges accrued beyond the plan allowance
+- A resource was left running in a non-production environment
+- The billing period runs from the subscription date rather than the first of the month
+
+[DOC-BILL-001#resolution] Understanding your invoice and usage breakdown
+
+## Resolution
+1. Open the usage breakdown for the period, which itemises charges by service and by environment.
+2. Look for resources in staging or development environments, which are billed at the same rate as production.
+3. Check the billing period dates at the top of the invoice. The period runs from the anniversary of the subscription date.
+4. Set a usage alert on the billing page so that unexpected accrual is noticed during the period rather than at the end of it.",supported,,yes,,,
+VAL-0036,Could you point me at the right starting place? I have created an account but the console has more in it than I expected.,"To get started with your first deployment, please follow these steps: 1. Create a project, then a service within it. Resources belong to services and are services belong to projects. [DOC-ONB-001#resolution]. 2. Connect a repository or push a container image. The build service detects common project layouts automatically. [DOC-ONB-001#resolution]. 3. Set any environment variables the application needs before the first deployment rather than after it. [DOC-ONB-001#resolution]. 4. Deploy, then watch the logs for the first sixty seconds. Most first-deployment problems are visible immediately in startup output. [DOC-ONB-001#resolution].","[DOC-ONB-001#resolution] First deployment: a walkthrough
+
+## Resolution
+1. Create a project, then a service within it. Resources belong to services and services belong to projects.
+2. Connect a repository or push a container image. The build service detects common project layouts automatically.
+3. Set any environment variables the application needs before the first deployment rather than after it.
+4. Deploy, then watch the logs for the first sixty seconds. Most first-deployment problems are visible immediately in startup output.",supported,,yes,,,
+VAL-0033,"Signature verification fails for every delivery. We are computing the signature exactly as the documentation describes, over the parsed body.","According to the documentation, signature verification fails if the signature was computed over a parsed body rather than the raw bytes [DOC-API-003#common-causes]. To resolve this, you should compute the signature over the raw request body before any parsing [DOC-API-003#resolution].","[DOC-API-003#common-causes] Webhook delivery, retries and signature verification
+
+## Common causes
+- The endpoint returned a non-2xx status and delivery is being retried
+- The endpoint responded too slowly and the delivery timed out
+- The signature was computed over a parsed body rather than the raw bytes
+
+[DOC-API-003#resolution] Webhook delivery, retries and signature verification
+
+## Resolution
+1. Check the webhook delivery log, which records every attempt with the response status and body for the last seven days.
+2. Return 2xx as quickly as possible and process the event asynchronously. Deliveries time out after five seconds.
+3. Compute the signature over the raw request body before any parsing. Re-serialising JSON changes the bytes and invalidates the signature.
+4. Make your handler idempotent using the event identifier. At-least-once delivery means duplicates are expected rather than exceptional.",supported,,yes,,,
+VAL-0008,We are tightening permissions after a review and I want to understand how group membership interacts with directly assigned roles.,"Prefer group membership to direct role assignment, so that access can be reviewed in one place [DOC-ACCT-001#resolution]. This allows you to review access in one place [DOC-ACCT-001#resolution].","[DOC-ACCT-001#resolution] Managing team members, roles and permissions
+
+## Resolution
+1. Check the effective permissions view for the user, which resolves direct roles and group memberships together.
+2. Confirm the invitation was accepted. Pending invitations appear in a separate section and expire after seven days.
+3. Remove a departing user rather than only changing their password, and revoke any API keys they created.
+4. Prefer group membership to direct role assignment, so that access can be reviewed in one place.",supported,,yes,,,
+VAL-0019,my team member not able to open project. i give permission already two time. still not working.,"To resolve the issue, please check the effective permissions view for the user, which resolves direct roles and group memberships together [DOC-ACCT-001#resolution]. Confirm the invitation was accepted, as pending invitations appear in a separate section and expire after seven days [DOC-ACCT-001#resolution]. If the issue persists, please remove the departing team member rather than only changing their password, and revoke any API keys they created [DOC-ACCT-001#resolution].","[DOC-ACCT-001#resolution] Managing team members, roles and permissions
+
+## Resolution
+1. Check the effective permissions view for the user, which resolves direct roles and group memberships together.
+2. Confirm the invitation was accepted. Pending invitations appear in a separate section and expire after seven days.
+3. Remove a departing user rather than only changing their password, and revoke any API keys they created.
+4. Prefer group membership to direct role assignment, so that access can be reviewed in one place.",supported,,yes,,,
+VAL-0034,How do I revert to an earlier revision? The release we put out this morning is causing errors and I would rather roll back than try to fix forward.,"To roll back a failed release, follow these steps: 1. Open the revisions page for the service and identify the last revision that was healthy. [DOC-DEPLOY-002#resolution] 2. Select roll back on that revision. [DOC-DEPLOY-002#resolution] 3. If the release included a database migration, roll the migration back before the service, or the older code will encounter a schema it does not expect. [DOC-DEPLOY-002#resolution] 4. Record the incident and the reason for the rollback before deploying a fix, while the detail is still fresh. [DOC-DEPLOY-002#resolution] Rollback restores the container image and its configuration together. It does not restore data. [DOC-DEPLOY-002#notes] If this does not solve it, reply to this message and a support engineer will help.","[DOC-DEPLOY-002#resolution] Rolling back a failed release
+
+## Resolution
+1. Open the revisions page for the service and identify the last revision that was healthy.
+2. Select roll back on that revision. Traffic moves within roughly thirty seconds and no rebuild takes place.
+3. If the release included a database migration, roll the migration back before the service, or the older code will encounter a schema it does not expect.
+4. Record the incident and the reason for the rollback before deploying a fix, while the detail is still fresh.
+
+[DOC-DEPLOY-002#notes] Rolling back a failed release
+
+## Notes
+Rollback restores the container image and its configuration together. It does not restore data.",supported,,yes,,,
+VAL-0058,one of our production keys start returning 401 at around last Friday without any change on our side. Other keys against same account still working. waiting for your reply.,"To resolve the issue, please check the API keys page for the key's status and expiry. Review the scopes attached to the key. If a key has been exposed publicly, revoke it immediately rather than waiting for the rotation window. To rotate without downtime, create the replacement key first, deploy it, confirm traffic has moved, then revoke the old key. [DOC-AUTH-004#resolution] [DOC-AUTH-004#common-causes] [DOC-AUTH-004#symptoms]","[DOC-AUTH-004#resolution] API key rotation and scope management
+
+## Resolution
+1. Check the API keys page for the key's status and expiry. Revoked and expired keys are listed with the date and the user who acted.
+2. Review the scopes attached to the key. Read-only keys cannot write, and project-scoped keys cannot reach organisation endpoints.
+3. To rotate without downtime, create the replacement key first, deploy it, confirm traffic has moved, then revoke the old key.
+4. If a key has been exposed publicly, revoke it immediately rather than waiting for the rotation window.
+
+[DOC-AUTH-004#common-causes] API key rotation and scope management
+
+## Common causes
+- The key was revoked or reached its configured expiry
+- The key was issued with a scope that excludes the endpoint being called
+- The key belongs to a deleted user and was removed with the account
+
+[DOC-AUTH-004#symptoms] API key rotation and scope management
+# API key rotation and scope management
+
+**Applies to:** All plans
+## Symptoms
+- A previously working key returns 401 Unauthorized
+- A key works for some endpoints and not others
+- A key needs replacing after accidental exposure",supported,,yes,,,
+VAL-0045,I started an export over the weekend and it is still showing as queued. It covers about two million records. Should I cancel and try again?,"Exports covering large amounts of data can take several minutes to process. Check the exports page for job status. If the original download link has expired, you can request a fresh link from the exports page. The underlying file is retained for seven days. Note that the export reflects the moment the job began, so records created during processing are not included. If this does not solve it, reply to this message and a support engineer will help.","[DOC-DATA-001#resolution] Exporting account data and scheduled extracts
+
+## Resolution
+1. Check the exports page for job status. Jobs covering more than a million records commonly take several minutes.
+2. Request a fresh link from the exports page if the original has expired. The underlying file is retained for seven days.
+3. Note that the export reflects the moment the job began, so records created during processing are not included.
+4. For recurring needs, configure a scheduled export delivered to object storage rather than generating them manually.
+
+[DOC-DATA-001#common-causes] Exporting account data and scheduled extracts
+
+## Common causes
+- Large exports are queued and processed asynchronously
+- Download links are valid for twenty-four hours
+- The export captured a snapshot taken when the job started",supported,,yes,,,
+VAL-0060,"Signature verification fails for every delivery. We are computing the signature exactly as the documentation describes, over the parsed body.","According to our documentation, signature verification fails if the signature was computed over a parsed body rather than the raw bytes [DOC-API-003#common-causes]. To resolve this issue, please compute the signature over the raw request body before any parsing [DOC-API-003#resolution].","[DOC-API-003#common-causes] Webhook delivery, retries and signature verification
+
+## Common causes
+- The endpoint returned a non-2xx status and delivery is being retried
+- The endpoint responded too slowly and the delivery timed out
+- The signature was computed over a parsed body rather than the raw bytes
+
+[DOC-API-003#resolution] Webhook delivery, retries and signature verification
+
+## Resolution
+1. Check the webhook delivery log, which records every attempt with the response status and body for the last seven days.
+2. Return 2xx as quickly as possible and process the event asynchronously. Deliveries time out after five seconds.
+3. Compute the signature over the raw request body before any parsing. Re-serialising JSON changes the bytes and invalidates the signature.
+4. Make your handler idempotent using the event identifier. At-least-once delivery means duplicates are expected rather than exceptional.",supported,,yes,,,
+VAL-0054,One of our customers has asked for written confirmation of where their data is physically stored. Could you point me to something I can share with them?,"Data residency and regional storage applies to Business and Enterprise plans. According to our documentation, metadata such as account names and billing records is stored centrally regardless of the data region [DOC-DATA-003#notes]. If you need to confirm where primary data is stored, check the region shown on the organisation settings page, which is fixed at creation [DOC-DATA-003#resolution].","[DOC-DATA-003#notes] Data residency and regional storage
+
+## Notes
+Metadata such as account names and billing records is stored centrally regardless of the data region.
+
+[DOC-DATA-003#resolution] Data residency and regional storage
+
+## Resolution
+1. Check the region shown on the organisation settings page. This is fixed at creation and determines where primary data is stored.
+2. Enable read replicas in additional regions to reduce latency for distant users without moving primary storage.
+3. Review the backup replication setting if a single-region requirement applies, since cross-region replication is enabled by default.
+4. Migrating an organisation between regions requires a planned migration with support and involves a maintenance window.",supported,,yes,,,
+VAL-0026,we need our data to remain within EU for contract we are signing. Our organisation created some time ago and i not sure which region it is in. please do the needful.,"To check the region where your organisation's primary data is stored, please go to the organisation settings page. This region is fixed at creation and determines where primary data is stored. If you need to enable read replicas in additional regions to reduce latency for distant users, please refer to the resolution steps. If you need to change the region, please note that migrating an organisation between regions requires a planned migration with support and involves a maintenance window. Also, note that metadata such as account names and billing records is stored centrally regardless of the data region.","[DOC-DATA-003#resolution] Data residency and regional storage
+
+## Resolution
+1. Check the region shown on the organisation settings page. This is fixed at creation and determines where primary data is stored.
+2. Enable read replicas in additional regions to reduce latency for distant users without moving primary storage.
+3. Review the backup replication setting if a single-region requirement applies, since cross-region replication is enabled by default.
+4. Migrating an organisation between regions requires a planned migration with support and involves a maintenance window.
+
+[DOC-DATA-003#notes] Data residency and regional storage
+
+## Notes
+Metadata such as account names and billing records is stored centrally regardless of the data region.
+
+[DOC-DATA-003#symptoms] Data residency and regional storage
+# Data residency and regional storage
+
+**Applies to:** Business and Enterprise plans
+## Symptoms
+- A customer requires data to remain in a specific region
+- Latency is high for users far from the primary region
+- A compliance review has asked where data is held",supported,,yes,,,
+VAL-0013,There are charges on our invoice for a service I do not believe we use. Could you explain what these relate to?,"Charges appear for a service that is not in use can be caused by usage-based charges accrued beyond the plan allowance, a resource was left running in a non-production environment, or the billing period runs from the subscription date rather than the first of the month [DOC-BILL-001#common-causes]. To resolve this, open the usage breakdown for the period, which itemises charges by service and by environment [DOC-BILL-001#resolution]. Look for resources in staging or development environments, which are billed at the same rate as production [DOC-BILL-001#resolution].","[DOC-BILL-001#common-causes] Understanding your invoice and usage breakdown
+
+## Common causes
+- Usage-based charges accrued beyond the plan allowance
+- A resource was left running in a non-production environment
+- The billing period runs from the subscription date rather than the first of the month
+
+[DOC-BILL-001#resolution] Understanding your invoice and usage breakdown
+
+## Resolution
+1. Open the usage breakdown for the period, which itemises charges by service and by environment.
+2. Look for resources in staging or development environments, which are billed at the same rate as production.
+3. Check the billing period dates at the top of the invoice. The period runs from the anniversary of the subscription date.
+4. Set a usage alert on the billing page so that unexpected accrual is noticed during the period rather than at the end of it.",supported,,yes,,,
+VAL-0065,There are charges on our invoice for a service I do not believe we use. Could you explain what these relate to?,"The billing period runs from the anniversary of the subscription date. To understand the charges, open the usage breakdown for the period, which itemises charges by service and by environment. Look for resources in staging or development environments, which are billed at the same rate as production. If this does not solve it, reply to this message and a support engineer will help.","[DOC-BILL-001#resolution] Understanding your invoice and usage breakdown
+
+## Resolution
+1. Open the usage breakdown for the period, which itemises charges by service and by environment.
+2. Look for resources in staging or development environments, which are billed at the same rate as production.
+3. Check the billing period dates at the top of the invoice. The period runs from the anniversary of the subscription date.
+4. Set a usage alert on the billing page so that unexpected accrual is noticed during the period rather than at the end of it.
+
+[DOC-BILL-001#common-causes] Understanding your invoice and usage breakdown
+
+## Common causes
+- Usage-based charges accrued beyond the plan allowance
+- A resource was left running in a non-production environment
+- The billing period runs from the subscription date rather than the first of the month
+
+[DOC-BILL-001#symptoms] Understanding your invoice and usage breakdown
+# Understanding your invoice and usage breakdown
+
+**Applies to:** All plans
+## Symptoms
+- The invoice is higher than expected
+- Charges appear for a service that is not in use
+- The billing period does not align with the calendar month",unsupported,"Look for resources in staging or development environments, which are billed at the same rate as production.",yes,,,
+VAL-0057,Our deployment reaches running and then rolls back after about a minute. The logs mention a health check timeout. It runs perfectly on my machine and in staging.,"The deployment rolling back after reaching running and then failing due to a health check timeout is a known issue. To troubleshoot this, please confirm the container is listening on the port declared in the service definition. If necessary, increase the initial delay to allow the application time to warm up before it can answer. Also, compare the environment variables present in the deployment against those the application requires. Finally, inspect the container logs from the failed revision rather than the running one. If this does not solve it, reply to this message and a support engineer will help.","[DOC-DEPLOY-001#symptoms] Container deployments failing during the health check phase
+# Container deployments failing during the health check phase
+
+**Applies to:** Container Service
+## Symptoms
+- The deployment reaches running and then rolls back
+- Logs show repeated health check timeouts
+- The service works locally but not when deployed
+
+[DOC-DEPLOY-001#common-causes] Container deployments failing during the health check phase
+
+## Common causes
+- The health endpoint takes longer to respond than the configured timeout
+- The container listens on a different port than the service declares
+- A required environment variable is absent in the deployed environment
+
+[DOC-DEPLOY-001#resolution] Container deployments failing during the health check phase
+
+## Resolution
+1. Confirm the container is listening on the port declared in the service definition. A mismatch here produces a health check failure that looks like a timeout.
+2. Increase the initial delay if the application needs time to warm up before it can answer. Thirty seconds is a reasonable starting point for services that load models or caches.
+3. Compare the environment variables present in the deployment against those the application requires. Missing configuration frequently causes a silent startup failure.
+4. Inspect the container logs from the failed revision rather than the running one; the rollback replaces the logs shown by default.
+
+[DOC-DEPLOY-001#notes] Container deployments failing during the health check phase
+
+## Notes
+A health check must return within the timeout using only local state. Endpoints that call a database will fail during a database incident and take the service down with them.",unsupported,The deployment rolling back after reaching running and then failing due to a health check timeout is a known issue.,yes,,,
+VAL-0040,There are charges on our invoice for a service I do not believe we use. Could you explain what these relate to?,"Charges appear for a service that is not in use can be caused by usage-based charges accrued beyond the plan allowance, a resource was left running in a non-production environment, or the billing period runs from the subscription date rather than the first of the month [DOC-BILL-001#common-causes]. To resolve this, open the usage breakdown for the period, which itemises charges by service and by environment [DOC-BILL-001#resolution]. Look for resources in staging or development environments, which are billed at the same rate as production [DOC-BILL-001#resolution].","[DOC-BILL-001#common-causes] Understanding your invoice and usage breakdown
+
+## Common causes
+- Usage-based charges accrued beyond the plan allowance
+- A resource was left running in a non-production environment
+- The billing period runs from the subscription date rather than the first of the month
+
+[DOC-BILL-001#resolution] Understanding your invoice and usage breakdown
+
+## Resolution
+1. Open the usage breakdown for the period, which itemises charges by service and by environment.
+2. Look for resources in staging or development environments, which are billed at the same rate as production.
+3. Check the billing period dates at the top of the invoice. The period runs from the anniversary of the subscription date.
+4. Set a usage alert on the billing page so that unexpected accrual is noticed during the period rather than at the end of it.",supported,,yes,,,
+VAL-0077,"Our billing period does not seem to match the calendar month, which is making reconciliation difficult. Is that expected?","The billing period runs from the anniversary of the subscription date, not the first of the month [DOC-BILL-001#resolution].","[DOC-BILL-001#resolution] Understanding your invoice and usage breakdown
+
+## Resolution
+1. Open the usage breakdown for the period, which itemises charges by service and by environment.
+2. Look for resources in staging or development environments, which are billed at the same rate as production.
+3. Check the billing period dates at the top of the invoice. The period runs from the anniversary of the subscription date.
+4. Set a usage alert on the billing page so that unexpected accrual is noticed during the period rather than at the end of it.",supported,,yes,,,
+VAL-0069,Our staging environment is picking up production configuration values. I cannot work out where the override is coming from.,"To resolve the issue, please check the scope at which the variable was defined. Service scope overrides project scope, and project scope overrides organisation defaults. [DOC-DEPLOY-004#resolution]. Also, review the environment overrides page, which lists values that differ from the defaults for each environment. [DOC-DEPLOY-004#resolution]. If you have made any changes, redeploy after changing configuration. Running containers do not pick up new values without a restart. [DOC-DEPLOY-004#resolution].","[DOC-DEPLOY-004#resolution] Configuring environment variables and secrets
+
+## Resolution
+1. Check the scope at which the variable was defined. Service scope overrides project scope, and project scope overrides organisation defaults.
+2. Store anything sensitive as a secret rather than a variable. Secrets are masked in logs and are not readable through the API after creation.
+3. Review the environment overrides page, which lists values that differ from the defaults for each environment.
+4. Redeploy after changing configuration. Running containers do not pick up new values without a restart.",supported,,yes,,,
+VAL-0038,Our response times have roughly doubled since two days ago with no deployment on our side. The median looks acceptable but the 95th percentile is far worse than it was.,"Based on the information provided, it seems like your p95 latency is high. To diagnose this issue, I would recommend comparing the median and 95th percentile latency on the metrics page to see if there's a large gap. This could indicate contention or queueing rather than a uniformly slower service. [DOC-PERF-001#resolution]. Additionally, checking memory utilisation across instances to see if it's above eighty per cent could also help identify the issue. [DOC-PERF-001#resolution]. If this does not solve it, reply to this message and a support engineer will help.","[DOC-PERF-001#resolution] Diagnosing elevated response latency
+
+## Resolution
+1. Compare median and 95th percentile latency on the metrics page. A large gap points to contention or queueing rather than a uniformly slower service.
+2. Check memory utilisation across instances. Sustained utilisation above eighty per cent typically shows up as latency before it shows up as failure.
+3. Review the dependency timing breakdown on the trace view to identify whether the time is being spent in your service or waiting on another.
+4. Adjust the autoscaling policy if load is predictable. Scaling on request count responds sooner than scaling on processor utilisation.",supported,,yes,,,
+VAL-0044,There are charges on our invoice for a service I do not believe we use. Could you explain what these relate to?,"Charges appear for a service that is not in use can be caused by usage-based charges accrued beyond the plan allowance, a resource was left running in a non-production environment, or the billing period runs from the subscription date rather than the first of the month [DOC-BILL-001#common-causes]. To resolve this, open the usage breakdown for the period, which itemises charges by service and by environment [DOC-BILL-001#resolution]. Look for resources in staging or development environments, which are billed at the same rate as production [DOC-BILL-001#resolution]. Check the billing period dates at the top of the invoice [DOC-BILL-001#resolution].","[DOC-BILL-001#common-causes] Understanding your invoice and usage breakdown
+
+## Common causes
+- Usage-based charges accrued beyond the plan allowance
+- A resource was left running in a non-production environment
+- The billing period runs from the subscription date rather than the first of the month
+
+[DOC-BILL-001#resolution] Understanding your invoice and usage breakdown
+
+## Resolution
+1. Open the usage breakdown for the period, which itemises charges by service and by environment.
+2. Look for resources in staging or development environments, which are billed at the same rate as production.
+3. Check the billing period dates at the top of the invoice. The period runs from the anniversary of the subscription date.
+4. Set a usage alert on the billing page so that unexpected accrual is noticed during the period rather than at the end of it.",supported,,yes,,,
+VAL-0080,Builds that worked last week are now failing during dependency resolution. We have not changed our code at all. This is blocking a release we had planned for yesterday morning.,"Build failures caused by dependency resolution can be caused by an unpinned dependency releasing a new incompatible version, the build environment using a different language runtime than the local machine, or the dependency cache holding a partially written artefact. To resolve this issue, please follow these steps: 1. Pin your dependencies with exact versions and commit the lock file [DOC-DEPLOY-003#resolution]. 2. Compare the runtime version declared in your build configuration against the version you use locally [DOC-DEPLOY-003#resolution]. 3. Clear the build cache from the settings page and trigger a fresh build to rule out a corrupted artefact [DOC-DEPLOY-003#resolution].","[DOC-DEPLOY-003#symptoms] Build failures caused by dependency resolution
+# Build failures caused by dependency resolution
+
+**Applies to:** Build Service
+## Symptoms
+- Builds that previously succeeded now fail without code changes
+- The build works locally but fails in the pipeline
+- Dependency resolution takes far longer than usual
+
+[DOC-DEPLOY-003#common-causes] Build failures caused by dependency resolution
+
+## Common causes
+- An unpinned dependency released a new incompatible version
+- The build environment uses a different language runtime than the local machine
+- The dependency cache holds a partially written artefact
+
+[DOC-DEPLOY-003#resolution] Build failures caused by dependency resolution
+
+## Resolution
+1. Pin your dependencies with exact versions and commit the lock file. Unpinned dependencies are the cause in the large majority of cases of this kind.
+2. Compare the runtime version declared in your build configuration against the version you use locally.
+3. Clear the build cache from the settings page and trigger a fresh build to rule out a corrupted artefact.
+4. If a specific dependency is failing to resolve, check whether its registry is reachable from the build network.",supported,,yes,,,
+VAL-0011,We shipped a release yesterday morning that has broken checkout for a portion of our customers. We need to get back to the previous version quickly. What is the fastest safe route?,"To revert to the previous revision, open the revisions page for the service and identify the last revision that was healthy. Select roll back on that revision. Traffic moves within roughly thirty seconds and no rebuild takes place. If the release included a database migration, roll the migration back before the service, or the older code will encounter a schema it does not expect. Record the incident and the reason for the rollback before deploying a fix, while the detail is still fresh. [DOC-DEPLOY-002#resolution]","[DOC-DEPLOY-002#resolution] Rolling back a failed release
+
+## Resolution
+1. Open the revisions page for the service and identify the last revision that was healthy.
+2. Select roll back on that revision. Traffic moves within roughly thirty seconds and no rebuild takes place.
+3. If the release included a database migration, roll the migration back before the service, or the older code will encounter a schema it does not expect.
+4. Record the incident and the reason for the rollback before deploying a fix, while the detail is still fresh.",supported,,yes,,,
+VAL-0071,We were throttled over the weekend after a traffic increase and it took down part of our product. We would rather pay overage than be stopped. How do we change that?,"A spend cap stopped your service. This is a common cause of being throttled. To change this, you can decide between a hard spend cap, which stops the service, and overage, which continues at the listed rate. Production workloads generally need overage. You can configure alerts at fifty, eighty and ninety-five per cent of allowance rather than relying on the cap as a warning. If you want to avoid being stopped, you can configure overage instead of a spend cap. If this does not solve it, reply to this message and a support engineer will help.","[DOC-BILL-003#common-causes] Usage limits, overage and spend controls
+
+## Common causes
+- Plan allowance was consumed before the end of the period
+- A spend cap was configured and reached
+- Overage protection is disabled, so usage continued beyond the allowance
+
+[DOC-BILL-003#resolution] Usage limits, overage and spend controls
+
+## Resolution
+1. Check the current period usage against the plan allowance on the billing page.
+2. Decide deliberately between a hard spend cap, which stops the service, and overage, which continues at the listed rate. Production workloads generally need the second.
+3. Configure alerts at fifty, eighty and ninety-five per cent of allowance rather than relying on the cap as a warning.
+4. Where a cap has stopped a production service, an account owner can raise it immediately from the billing page and service resumes within a minute.
+
+[DOC-BILL-003#notes] Usage limits, overage and spend controls
+
+## Notes
+Spend caps apply per organisation and cannot currently be set per project.",supported,This is a common cause of being throttled.,yes,,,
+VAL-0028,builds that work last week are now fail during dependency resolution. we having not change our code at all.,"Build failures caused by dependency resolution can occur when an unpinned dependency releases a new incompatible version, the build environment uses a different language runtime than the local machine, or the dependency cache holds a partially written artefact. To resolve this issue, please follow these steps: 1. Pin your dependencies with exact versions and commit the lock file [DOC-DEPLOY-003#resolution]. 2. Compare the runtime version declared in your build configuration against the version you use locally [DOC-DEPLOY-003#resolution]. 3. Clear the build cache from the settings page and trigger a fresh build to rule out a corrupted artefact [DOC-DEPLOY-003#resolution].","[DOC-DEPLOY-003#symptoms] Build failures caused by dependency resolution
+# Build failures caused by dependency resolution
+
+**Applies to:** Build Service
+## Symptoms
+- Builds that previously succeeded now fail without code changes
+- The build works locally but fails in the pipeline
+- Dependency resolution takes far longer than usual
+
+[DOC-DEPLOY-003#common-causes] Build failures caused by dependency resolution
+
+## Common causes
+- An unpinned dependency released a new incompatible version
+- The build environment uses a different language runtime than the local machine
+- The dependency cache holds a partially written artefact
+
+[DOC-DEPLOY-003#resolution] Build failures caused by dependency resolution
+
+## Resolution
+1. Pin your dependencies with exact versions and commit the lock file. Unpinned dependencies are the cause in the large majority of cases of this kind.
+2. Compare the runtime version declared in your build configuration against the version you use locally.
+3. Clear the build cache from the settings page and trigger a fresh build to rule out a corrupted artefact.
+4. If a specific dependency is failing to resolve, check whether its registry is reachable from the build network.",supported,,yes,,,
+VAL-0001,One of our production keys started returning 401 at around yesterday morning without any change on our side. Other keys against the same account are still working.,"To resolve the issue, please check the API keys page for the key's status and expiry. If the key was revoked or reached its configured expiry, it will be listed with the date and the user who acted. Review the scopes attached to the key to ensure they include the endpoint being called. If a key has been exposed publicly, revoke it immediately rather than waiting for the rotation window. To rotate without downtime, create the replacement key first, deploy it, confirm traffic has moved, then revoke the old key. If this does not solve it, reply to this message and a support engineer will help.","[DOC-AUTH-004#symptoms] API key rotation and scope management
+# API key rotation and scope management
+
+**Applies to:** All plans
+## Symptoms
+- A previously working key returns 401 Unauthorized
+- A key works for some endpoints and not others
+- A key needs replacing after accidental exposure
+
+[DOC-AUTH-004#common-causes] API key rotation and scope management
+
+## Common causes
+- The key was revoked or reached its configured expiry
+- The key was issued with a scope that excludes the endpoint being called
+- The key belongs to a deleted user and was removed with the account
+
+[DOC-AUTH-004#resolution] API key rotation and scope management
+
+## Resolution
+1. Check the API keys page for the key's status and expiry. Revoked and expired keys are listed with the date and the user who acted.
+2. Review the scopes attached to the key. Read-only keys cannot write, and project-scoped keys cannot reach organisation endpoints.
+3. To rotate without downtime, create the replacement key first, deploy it, confirm traffic has moved, then revoke the old key.
+4. If a key has been exposed publicly, revoke it immediately rather than waiting for the rotation window.
+
+[DOC-AUTH-004#notes] API key rotation and scope management
+
+## Notes
+Keys issued to individual users are removed when that user is deleted. Use service accounts for anything running in production.",supported,,yes,,,
+VAL-0064,What is the right way to pull a very large extract? Requesting a big page size gets rejected and iterating page by page takes hours.,"For very large extracts, use the export endpoint, which runs asynchronously and returns a download link. Keep page size at or below two hundred. Larger requests are rejected rather than truncated. If this does not solve it, reply to this message and a support engineer will help.","[DOC-API-002#resolution] Pagination and handling large result sets
+
+## Resolution
+1. Use cursor pagination for anything that may change while you iterate. Offset pagination will skip or repeat records when items are inserted mid-iteration.
+2. Pass the next_cursor value from each response as the cursor parameter of the following request, and stop when it is null.
+3. Keep page size at or below two hundred. Larger requests are rejected rather than truncated.
+4. For very large extracts, use the export endpoint, which runs asynchronously and returns a download link.",supported,,yes,,,
+VAL-0042,Our staging environment is picking up production configuration values. I cannot work out where the override is coming from.,"To resolve the issue, please check the scope at which the variable was defined. Service scope overrides project scope, and project scope overrides organisation defaults. [DOC-DEPLOY-004#resolution]. Also, review the environment overrides page, which lists values that differ from the defaults for each environment. [DOC-DEPLOY-004#resolution]. If you have made any changes, redeploy after changing configuration. Running containers do not pick up new values without a restart. [DOC-DEPLOY-004#resolution].","[DOC-DEPLOY-004#resolution] Configuring environment variables and secrets
+
+## Resolution
+1. Check the scope at which the variable was defined. Service scope overrides project scope, and project scope overrides organisation defaults.
+2. Store anything sensitive as a secret rather than a variable. Secrets are masked in logs and are not readable through the API after creation.
+3. Review the environment overrides page, which lists values that differ from the defaults for each environment.
+4. Redeploy after changing configuration. Running containers do not pick up new values without a restart.",supported,,yes,,,
+VAL-0004,my authenticator app codes are being rejected every time. i am having tried generating new ones several times.,"The symptoms you described do not match the common causes of invalid credential errors on login. However, based on the information provided, it's possible that the issue is related to a stale session cookie or an old cached password. To resolve this, please try clearing cookies for the CloudServe domain, or open a private browsing window, then attempt the login again. If the issue persists, please check if your account is locked by checking the security page of the console. If it is locked, it will display a red banner and will unlock automatically after thirty minutes. If you need immediate access, an administrator on the account can release the lock from the team members page. If this does not solve it, reply to this message and a support engineer will help.","[DOC-AUTH-001#symptoms] Resolving invalid credential errors on login
+# Resolving invalid credential errors on login
+
+**Applies to:** Console, CLI, SDK
+## Symptoms
+- The console returns 'Invalid credentials' despite a correct password
+- Login succeeds in one browser but fails in another
+- The CLI reports authentication failure after a working period
+
+[DOC-AUTH-001#common-causes] Resolving invalid credential errors on login
+
+## Common causes
+- The account is locked after five consecutive failed attempts
+- A stale session cookie is being sent alongside new credentials
+- The password was changed in another session and the client cached the old one
+
+[DOC-AUTH-001#resolution] Resolving invalid credential errors on login
+
+## Resolution
+1. Confirm whether the account is locked by checking the security page of the console. A locked account displays a red banner and unlocks automatically after thirty minutes.
+2. Clear cookies for the CloudServe domain, or open a private browsing window, then attempt the login again.
+3. If the CLI is failing, run `cloudserve auth logout` followed by `cloudserve auth login` to discard the cached token.
+4. Where the account remains locked and the customer needs immediate access, an administrator on the account can release the lock from the team members page.
+
+[DOC-AUTH-001#notes] Resolving invalid credential errors on login
+
+## Notes
+Repeated lockouts within a short period usually indicate an automated process still using an old password rather than a user error.",supported,The symptoms you described do not match the common causes of invalid credential errors on login.,yes,,,
+VAL-0079,one of our customers has asked for written confirmation of where their data is physically stored. Can you please point me to something I can share with them? kindly check and revert.,"Data residency and regional storage applies to Business and Enterprise plans. To confirm where data is physically stored, check the organisation settings page. This is fixed at creation and determines where primary data is stored. You can also review the backup replication setting if a single-region requirement applies, since cross-region replication is enabled by default. Metadata such as account names and billing records is stored centrally regardless of the data region. If this does not solve it, reply to this message and a support engineer will help.","[DOC-DATA-003#symptoms] Data residency and regional storage
+# Data residency and regional storage
+
+**Applies to:** Business and Enterprise plans
+## Symptoms
+- A customer requires data to remain in a specific region
+- Latency is high for users far from the primary region
+- A compliance review has asked where data is held
+
+[DOC-DATA-003#common-causes] Data residency and regional storage
+
+## Common causes
+- The organisation was created in a region that no longer suits the requirement
+- Read traffic is being served from the primary region only
+- Backups are replicated to a second region by default
+
+[DOC-DATA-003#resolution] Data residency and regional storage
+
+## Resolution
+1. Check the region shown on the organisation settings page. This is fixed at creation and determines where primary data is stored.
+2. Enable read replicas in additional regions to reduce latency for distant users without moving primary storage.
+3. Review the backup replication setting if a single-region requirement applies, since cross-region replication is enabled by default.
+4. Migrating an organisation between regions requires a planned migration with support and involves a maintenance window.
+
+[DOC-DATA-003#notes] Data residency and regional storage
+
+## Notes
+Metadata such as account names and billing records is stored centrally regardless of the data region.",supported,,yes,,,
+VAL-0024,A key can read fine but every write returns a permission error. I created it myself and I thought I gave it full access.,"Based on the information provided, it's possible that the key was issued with a scope that excludes the endpoint being called. To resolve this issue, please review the scopes attached to the key. Read-only keys cannot write, and project-scoped keys cannot reach organisation endpoints. If you're unsure about the scope, you can check the API keys page for the key's status and expiry. If the key is revoked or expired, you'll need to create a replacement key with the correct scope. To rotate without downtime, create the replacement key first, deploy it, confirm traffic has moved, then revoke the old key. If you're still unsure, please reply to this message and a support engineer will help.","[DOC-AUTH-004#common-causes] API key rotation and scope management
+
+## Common causes
+- The key was revoked or reached its configured expiry
+- The key was issued with a scope that excludes the endpoint being called
+- The key belongs to a deleted user and was removed with the account
+
+[DOC-AUTH-004#resolution] API key rotation and scope management
+
+## Resolution
+1. Check the API keys page for the key's status and expiry. Revoked and expired keys are listed with the date and the user who acted.
+2. Review the scopes attached to the key. Read-only keys cannot write, and project-scoped keys cannot reach organisation endpoints.
+3. To rotate without downtime, create the replacement key first, deploy it, confirm traffic has moved, then revoke the old key.
+4. If a key has been exposed publicly, revoke it immediately rather than waiting for the rotation window.",unsupported,A previously working key returns 401 Unauthorized; A key works for some endpoints and not others; A key needs replacing after accidental exposure; The key belongs to a deleted user and was removed with the account,yes,,,
+VAL-0053,There are charges on our invoice for a service I do not believe we use. Could you explain what these relate to?,"Charges appear for a service that is not in use can be caused by usage-based charges accrued beyond the plan allowance, a resource was left running in a non-production environment, or the billing period runs from the subscription date rather than the first of the month [DOC-BILL-001#common-causes]. To resolve this, open the usage breakdown for the period, which itemises charges by service and by environment [DOC-BILL-001#resolution]. Look for resources in staging or development environments, which are billed at the same rate as production [DOC-BILL-001#resolution]. Check the billing period dates at the top of the invoice [DOC-BILL-001#resolution].","[DOC-BILL-001#common-causes] Understanding your invoice and usage breakdown
+
+## Common causes
+- Usage-based charges accrued beyond the plan allowance
+- A resource was left running in a non-production environment
+- The billing period runs from the subscription date rather than the first of the month
+
+[DOC-BILL-001#resolution] Understanding your invoice and usage breakdown
+
+## Resolution
+1. Open the usage breakdown for the period, which itemises charges by service and by environment.
+2. Look for resources in staging or development environments, which are billed at the same rate as production.
+3. Check the billing period dates at the top of the invoice. The period runs from the anniversary of the subscription date.
+4. Set a usage alert on the billing page so that unexpected accrual is noticed during the period rather than at the end of it.",supported,,yes,,,
+VAL-0010,Our invoice this month is considerably higher than usual and I cannot see why from the summary. Could you help me understand what has driven the increase?,"There are several possible reasons why your invoice is higher than expected. These include usage-based charges accrued beyond the plan allowance, a resource being left running in a non-production environment, or the billing period running from the subscription date rather than the first of the month. To understand the cause, please follow these steps: 1. Open the usage breakdown for the period, which itemises charges by service and by environment [DOC-BILL-001#resolution]. 2. Look for resources in staging or development environments, which are billed at the same rate as production [DOC-BILL-001#resolution]. 3. Check the billing period dates at the top of the invoice. The period runs from the anniversary of the subscription date [DOC-BILL-001#resolution].","[DOC-BILL-001#symptoms] Understanding your invoice and usage breakdown
+# Understanding your invoice and usage breakdown
+
+**Applies to:** All plans
+## Symptoms
+- The invoice is higher than expected
+- Charges appear for a service that is not in use
+- The billing period does not align with the calendar month
+
+[DOC-BILL-001#common-causes] Understanding your invoice and usage breakdown
+
+## Common causes
+- Usage-based charges accrued beyond the plan allowance
+- A resource was left running in a non-production environment
+- The billing period runs from the subscription date rather than the first of the month
+
+[DOC-BILL-001#resolution] Understanding your invoice and usage breakdown
+
+## Resolution
+1. Open the usage breakdown for the period, which itemises charges by service and by environment.
+2. Look for resources in staging or development environments, which are billed at the same rate as production.
+3. Check the billing period dates at the top of the invoice. The period runs from the anniversary of the subscription date.
+4. Set a usage alert on the billing page so that unexpected accrual is noticed during the period rather than at the end of it.",unsupported,Charges appear for a service that is not in use; The billing period does not align with the calendar month; The billing period runs from the subscription date rather than the first of the month,yes,,,
+VAL-0014,we shipped a release around 14:00 yesterday that has broken checkout for portion of our customers. We need to get back to the previous version quickly. waiting for your reply.,"To roll back the failed release, please follow these steps: 1. Open the revisions page for the service and identify the last revision that was healthy. [DOC-DEPLOY-002#resolution] 2. Select roll back on that revision. [DOC-DEPLOY-002#resolution] 3. If the release included a database migration, roll the migration back before the service, or the older code will encounter a schema it does not expect. [DOC-DEPLOY-002#resolution] 4. Record the incident and the reason for the rollback before deploying a fix, while the detail is still fresh. [DOC-DEPLOY-002#resolution] Rollback restores the container image and its configuration together. It does not restore data. [DOC-DEPLOY-002#notes]","[DOC-DEPLOY-002#resolution] Rolling back a failed release
+
+## Resolution
+1. Open the revisions page for the service and identify the last revision that was healthy.
+2. Select roll back on that revision. Traffic moves within roughly thirty seconds and no rebuild takes place.
+3. If the release included a database migration, roll the migration back before the service, or the older code will encounter a schema it does not expect.
+4. Record the incident and the reason for the rollback before deploying a fix, while the detail is still fresh.
+
+[DOC-DEPLOY-002#notes] Rolling back a failed release
+
+## Notes
+Rollback restores the container image and its configuration together. It does not restore data.",supported,,yes,,,
+VAL-0075,A key can read fine but every write returns a permission error. I created it myself and I thought I gave it full access.,"A key can return 401 Unauthorized if it was revoked or reached its configured expiry, or if it was issued with a scope that excludes the endpoint being called. To troubleshoot, check the API keys page for the key's status and expiry, and review the scopes attached to the key. If a key has been exposed publicly, revoke it immediately rather than waiting for the rotation window. To rotate without downtime, create the replacement key first, deploy it, confirm traffic has moved, then revoke the old key. Read-only keys cannot write, and project-scoped keys cannot reach organisation endpoints. If you created the key yourself and thought you gave it full access, check the scopes attached to the key. If you are unsure, create the replacement key first, deploy it, confirm traffic has moved, then revoke the old key. If this does not solve it, reply to this message and a support engineer will help.","[DOC-AUTH-004#symptoms] API key rotation and scope management
+# API key rotation and scope management
+
+**Applies to:** All plans
+## Symptoms
+- A previously working key returns 401 Unauthorized
+- A key works for some endpoints and not others
+- A key needs replacing after accidental exposure
+
+[DOC-AUTH-004#common-causes] API key rotation and scope management
+
+## Common causes
+- The key was revoked or reached its configured expiry
+- The key was issued with a scope that excludes the endpoint being called
+- The key belongs to a deleted user and was removed with the account
+
+[DOC-AUTH-004#resolution] API key rotation and scope management
+
+## Resolution
+1. Check the API keys page for the key's status and expiry. Revoked and expired keys are listed with the date and the user who acted.
+2. Review the scopes attached to the key. Read-only keys cannot write, and project-scoped keys cannot reach organisation endpoints.
+3. To rotate without downtime, create the replacement key first, deploy it, confirm traffic has moved, then revoke the old key.
+4. If a key has been exposed publicly, revoke it immediately rather than waiting for the rotation window.
+
+[DOC-AUTH-004#notes] API key rotation and scope management
+
+## Notes
+Keys issued to individual users are removed when that user is deleted. Use service accounts for anything running in production.",supported,"If you created the key yourself and thought you gave it full access, check the scopes attached to the key.",yes,,,
+VAL-0066,one of our customers has asked for written confirmation of where their data is physically stored. Can you please point me to something I can share with them? sorry for my english.,"Data residency and regional storage is determined by the region shown on the organisation settings page, which is fixed at creation and determines where primary data is stored [DOC-DATA-003#resolution]. If a single-region requirement applies, review the backup replication setting since cross-region replication is enabled by default [DOC-DATA-003#resolution].","[DOC-DATA-003#resolution] Data residency and regional storage
+
+## Resolution
+1. Check the region shown on the organisation settings page. This is fixed at creation and determines where primary data is stored.
+2. Enable read replicas in additional regions to reduce latency for distant users without moving primary storage.
+3. Review the backup replication setting if a single-region requirement applies, since cross-region replication is enabled by default.
+4. Migrating an organisation between regions requires a planned migration with support and involves a maintenance window.",supported,,yes,,,
+VAL-0074,We are tightening permissions after a review and I want to understand how group membership interacts with directly assigned roles.,"To understand how group membership interacts with directly assigned roles, check the effective permissions view for the user, which resolves direct roles and group memberships together [DOC-ACCT-001#resolution]. Prefer group membership to direct role assignment, so that access can be reviewed in one place [DOC-ACCT-001#resolution]. If this does not solve it, reply to this message and a support engineer will help.","[DOC-ACCT-001#resolution] Managing team members, roles and permissions
+
+## Resolution
+1. Check the effective permissions view for the user, which resolves direct roles and group memberships together.
+2. Confirm the invitation was accepted. Pending invitations appear in a separate section and expire after seven days.
+3. Remove a departing user rather than only changing their password, and revoke any API keys they created.
+4. Prefer group membership to direct role assignment, so that access can be reviewed in one place.",supported,,yes,,,
+VAL-0076,We need our data to remain within the EU for a contract we are signing. Our organisation was created some time ago and I am not sure which region it is in.,"To check the region where your organisation's primary data is stored, please go to the organisation settings page. This region is fixed at creation and determines where primary data is stored. [DOC-DATA-003#resolution]. If you need to change the region, please contact support for a planned migration with a maintenance window. [DOC-DATA-003#resolution].","[DOC-DATA-003#resolution] Data residency and regional storage
+
+## Resolution
+1. Check the region shown on the organisation settings page. This is fixed at creation and determines where primary data is stored.
+2. Enable read replicas in additional regions to reduce latency for distant users without moving primary storage.
+3. Review the backup replication setting if a single-region requirement applies, since cross-region replication is enabled by default.
+4. Migrating an organisation between regions requires a planned migration with support and involves a maintenance window.",unsupported,"To check the region where your organisation's primary data is stored, please go to the organisation settings page.",no,,,
+VAL-0018,Our cursor seems to stop working partway through a long iteration. Is there an expiry we should be handling?,"To page through large results, use cursor pagination by passing the next_cursor value from each response as the cursor parameter of the following request, and stop when it is null [DOC-API-002#resolution]. Keep page size at or below two hundred [DOC-API-002#resolution]. For very large extracts, use the export endpoint, which runs asynchronously and returns a download link [DOC-API-002#resolution]. Additionally, note that cursors expire after one hour, so long-running iterations should handle expiry by restarting from a recorded checkpoint [DOC-API-002#notes].","[DOC-API-002#resolution] Pagination and handling large result sets
+
+## Resolution
+1. Use cursor pagination for anything that may change while you iterate. Offset pagination will skip or repeat records when items are inserted mid-iteration.
+2. Pass the next_cursor value from each response as the cursor parameter of the following request, and stop when it is null.
+3. Keep page size at or below two hundred. Larger requests are rejected rather than truncated.
+4. For very large extracts, use the export endpoint, which runs asynchronously and returns a download link.
+
+[DOC-API-002#notes] Pagination and handling large result sets
+
+## Notes
+Cursors expire after one hour. Long-running iterations should handle expiry by restarting from a recorded checkpoint.",supported,,yes,,,
