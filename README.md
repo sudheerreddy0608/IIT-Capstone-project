@@ -44,6 +44,10 @@ python -m pip install -r requirements.txt
 cp .env.example .env
 ```
 
+**GitHub Codespaces (no local install)**
+
+On the repository page choose **Code → Codespaces → Create codespace on main**. The container in `.devcontainer/` installs the requirements, creates `.env` and runs the setup step automatically, which takes about 5–10 minutes the first time. Before you create it, add your key as a Codespaces secret named `OPENROUTER_API_KEY` (GitHub → Settings → Codespaces → Secrets). Then continue from step 5. Port 8000 is forwarded, so `/docs` opens in your browser.
+
 ## 3. Configure
 Open `.env` and replace `your_key_here` with your OpenRouter key. `.env` is in `.gitignore`; never commit it. To use Groq instead, set the three lines shown in the comments in `.env.example`.
 

@@ -1,0 +1,24 @@
+// GitHub Codespaces / VS Code Dev Container: a ready-to-run Linux environment for the demo.
+// The API key is never stored here. Add it as a Codespaces secret named OPENROUTER_API_KEY
+// (github.com -> Settings -> Codespaces -> Secrets); it overrides the placeholder in .env.
+{
+  "name": "CloudServe Customer Support",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.11-bookworm",
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "postCreateCommand": "python -m pip install --upgrade pip && python -m pip install -r requirements.txt && cp -n .env.example .env && python -m scripts.setup",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "Support API (/docs)", "onAutoForward": "notify" }
+  },
+  "secrets": {
+    "OPENROUTER_API_KEY": {
+      "description": "OpenRouter API key (free tier). Without it the system runs and escalates every ticket."
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "bierner.markdown-mermaid"],
+      "settings": { "terminal.integrated.fontSize": 16, "editor.fontSize": 16 }
+    }
+  }
+}
