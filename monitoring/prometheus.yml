@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  # The API serves /metrics on its own port (8000).
+  - job_name: "support-api"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["host.docker.internal:8000"]
+  # The evaluation harness exposes metrics on 8001 when started with --metrics-port 8001.
+  - job_name: "support-harness"
+    static_configs:
+      - targets: ["host.docker.internal:8001"]

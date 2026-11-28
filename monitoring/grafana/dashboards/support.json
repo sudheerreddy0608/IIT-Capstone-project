@@ -1,0 +1,43 @@
+{
+  "title": "CloudServe Customer Support",
+  "uid": "cloudserve-support",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "time": {"from": "now-6h", "to": "now"},
+  "panels": [
+    {
+      "type": "timeseries", "title": "Tickets processed per hour, by channel and outcome",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum by (channel, outcome) (increase(tickets_processed_total[1h]))", "legendFormat": "{{channel}} / {{outcome}}"}]
+    },
+    {
+      "type": "piechart", "title": "Answered automatically vs escalated vs blocked",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum by (outcome) (tickets_processed_total)", "legendFormat": "{{outcome}}"}]
+    },
+    {
+      "type": "timeseries", "title": "Response latency (median and 95th percentile)",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "targets": [
+        {"expr": "histogram_quantile(0.5, sum by (le) (rate(response_seconds_bucket[5m])))", "legendFormat": "median"},
+        {"expr": "histogram_quantile(0.95, sum by (le) (rate(response_seconds_bucket[5m])))", "legendFormat": "p95"}
+      ]
+    },
+    {
+      "type": "timeseries", "title": "Guardrail activations by guardrail",
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum by (guardrail) (increase(guardrail_blocks_total[1h]))", "legendFormat": "{{guardrail}}"}]
+    },
+    {
+      "type": "bargauge", "title": "Distribution of intent confidence (drift shows here first)",
+      "gridPos": {"x": 0, "y": 16, "w": 24, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum by (le) (intent_confidence_bucket)", "legendFormat": "<= {{le}}", "format": "heatmap"}]
+    }
+  ]
+}
